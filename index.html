@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hackathon Roadmap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday training tool, energetic but exact, like an event badge and schedule board
+   IDEA a hackathon lanyard and demo-day board: 60 day cells in three bold phase colours that fill as you finish
+   PICTURE a 6 by 10 day grid, phases in blue, violet and orange, checkpoints marked with a pink dot
+   COLOUR white or near-black ground, ink; phases #2559d9, #7c3aed, #e0590f; checkpoint #db2777
+   TYPE Outfit for titles, Source Sans 3 for text
+   LAYOUT title and progress across the top, grid under it, selected day below; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111418);--ink:light-dark(#14171c,#e9ebee);--mute:light-dark(#5a606b,#a3a9b3);--line:light-dark(#dcdfe4,#2b3038);--panel:light-dark(#f3f5f7,#1a1e24);--b:light-dark(#2559d9,#7fa2ff);--i:light-dark(#7c3aed,#b794ff);--a:light-dark(#e0590f,#ff9a5c);--red:light-dark(#db2777,#ff6fb0);--hi:light-dark(#fff1e6,#2a1d14)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;font-weight:800;line-height:1.08;letter-spacing:-.02em;margin:0}
+a{color:var(--a)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{border-bottom:1px solid var(--line);padding:28px 0 22px}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:end}
+.top h1{font-size:clamp(32px,4.4vw,50px);text-wrap:balance}
+.top p{margin:10px 0 0;color:var(--mute);max-width:60ch}
+.stats{display:grid;gap:10px}
+.bar{height:10px;border-radius:5px;background:var(--panel);overflow:hidden;display:flex}
+.bar span{display:block;height:100%;transition:width .4s}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute)}
+.legend b{color:var(--ink);font-variant-numeric:tabular-nums}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.start{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
+.start input{font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);min-height:40px}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto}
+nav.tabs a{flex:none;padding:14px 14px;text-decoration:none;color:var(--mute);font-weight:600;border-bottom:3px solid transparent}
+nav.tabs a[aria-current=true]{color:var(--ink);border-color:var(--red)}
+@media(max-width:760px){.top .wrap{grid-template-columns:1fr}}
+</style>
+<header class="top">
+  <div class="wrap">
+    <div>
+      <h1>Hackathons, 60 days from joining to winning</h1>
+      <p>Beginner, intermediate and advanced phases at 1 hour a day for an all-rounder: software and AI builds, datathons, online events and ideation challenges. Each day has what to study, a step-by-step guide, practice tasks, examples, and a pass check. Progress and notes save in this browser.</p>
+    </div>
+    <div class="stats">
+      <div class="legend" id="legend"></div>
+      <div class="bar" id="bar" aria-hidden="true"></div>
+      <div class="start"><label for="startDate">Day 1 starts on</label><input type="date" id="startDate"><span id="todayNote"></span></div>
+    </div>
+  </div>
+</header>
+<nav class="tabs" aria-label="Sections"><div class="wrap">
+  <a href="#roadmap" data-v="roadmap">Roadmap</a>
+  <a href="#library" data-v="library">Sources library</a>
+  <a href="#rubric" data-v="rubric">Mastery rubric</a>
+  <a href="#how" data-v="how">How to use</a>
+</div></nav>
+
+<style>
+.view{display:none}.view.on{display:block}
+.gridband{padding:24px 0 8px}
+.grid{display:grid;grid-template-columns:auto repeat(10,minmax(0,1fr));gap:6px;align-items:stretch}
+.wk{font-size:13px;color:var(--mute);align-self:center;padding-right:6px;white-space:nowrap}
+.cell{position:relative;min-height:62px;border-radius:8px;border:2px solid var(--c);background:transparent;padding:6px 7px;text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;gap:2px}
+.cell .n{font-weight:700;font-size:14px;color:var(--c)}
+.cell .t{font-size:12.5px;line-height:1.2;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cell.done{background:var(--c)}
+.cell.done .n,.cell.done .t{color:#fff}
+.cell.sel{outline:3px solid var(--ink);outline-offset:2px}
+.cell.ck::after{content:"";position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px var(--bg)}
+.gridnote{font-size:13px;color:var(--mute);margin:10px 0 0;display:flex;flex-wrap:wrap;gap:6px 18px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0 6px}
+.chip{min-height:40px;padding:6px 14px;border-radius:20px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600;font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.search{flex:1 1 220px;min-height:40px;padding:6px 12px;border:1px solid var(--line);border-radius:20px;background:var(--bg);font-size:16px}
+.hits{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:4px}
+.hits button{width:100%;text-align:left;background:var(--panel);border:0;border-radius:6px;padding:10px 12px;cursor:pointer}
+@media(max-width:980px){.cell .t{display:none}.cell{min-height:48px;justify-content:center}}
+@media(max-width:600px){.cell{min-height:40px;padding:3px;border-width:1.5px}.cell .n{font-size:12.5px}.grid{gap:3px}.wk{font-size:11px;padding-right:2px}}
+</style>
+<main>
+<section class="view" id="v-roadmap">
+  <div class="wrap gridband">
+    <div class="grid" id="grid" aria-label="60-day grid"></div>
+    <p class="gridnote"><span><span class="dot" style="background:var(--b)"></span>Beginner, days 1 to 20</span><span><span class="dot" style="background:var(--i)"></span>Intermediate, days 21 to 40</span><span><span class="dot" style="background:var(--a)"></span>Advanced, days 41 to 60</span><span>Pink dot: checkpoint. Filled cell: day done.</span></p>
+    <div class="filters">
+      <input class="search" id="q" type="search" placeholder="Search days, e.g. pitch, demo video, datathon, scope" aria-label="Search days">
+      <button class="chip" id="nextBtn">Go to next unfinished day</button>
+    </div>
+    <ul class="hits" id="hits"></ul>
+  </div>
+
+<style>
+.day{border-top:1px solid var(--line);padding:26px 0 48px}
+.dhead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:start}
+.kick{font-size:14px;font-weight:700;color:var(--pc)}
+.dhead h2{font-size:clamp(28px,3.4vw,40px);margin-top:4px;text-wrap:balance}
+.goal{font-size:17px;margin:12px 0 0;max-width:70ch}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tag{font-size:13px;padding:3px 10px;border-radius:12px;background:var(--panel);color:var(--mute)}
+.dact{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.btn{min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
+.btn.main{background:var(--pc);border-color:var(--pc);color:#fff}
+.time{display:flex;margin:18px 0 6px;border-radius:8px;overflow:hidden;font-size:13px;font-weight:600}
+.time span{padding:8px 10px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;margin-top:18px}
+.box h3{font-size:22px;margin:0 0 10px}
+.box{margin-bottom:26px}
+.steps{margin:0;padding-left:1.4em;display:grid;gap:10px}
+.steps li::marker{color:var(--pc);font-weight:700}
+.src{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.src li{border-left:3px solid var(--pc);padding:2px 0 2px 12px}
+.src a{font-weight:600}
+.src .w{display:block;font-size:14px;color:var(--mute)}
+.items{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.items label{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:start;padding:10px 12px;background:var(--panel);border-radius:8px;cursor:pointer}
+.items input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--pc)}
+.items .q{white-space:pre-line}
+details.ans{margin-top:10px;border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+details.ans summary{cursor:pointer;font-weight:600;min-height:32px}
+details.ans ol{margin:8px 0 0;padding-left:1.4em;display:grid;gap:6px}
+.check{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.check li{padding-left:24px;position:relative}
+.check li::before{content:"";position:absolute;left:2px;top:7px;width:12px;height:7px;border-left:2.5px solid var(--pc);border-bottom:2.5px solid var(--pc);transform:rotate(-45deg)}
+.out{background:var(--hi);border-radius:8px;padding:12px 14px}
+textarea{width:100%;min-height:140px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px;resize:vertical}
+.saved{font-size:13px;color:var(--mute)}
+.pager{display:flex;justify-content:space-between;gap:10px;margin-top:8px}
+@media(max-width:820px){.cols{grid-template-columns:1fr}.dhead{grid-template-columns:1fr}.dact{justify-content:flex-start}}
+</style>
+  <div class="wrap day" id="day"></div>
+</section>
+
+<style>
+.lib{padding:28px 0 56px}
+.lib h2,.rub h2,.how h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:8px}
+.lead{color:var(--mute);max-width:70ch;margin:0 0 16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-top:14px}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.card .k{font-size:13px;font-weight:700}
+.card a{font-weight:650;font-size:17px}
+.card p{margin:0;font-size:15px;color:var(--mute)}
+.card .used{font-size:13px;color:var(--mute)}
+</style>
+<section class="view" id="v-library"><div class="wrap lib">
+  <h2>Sources library</h2>
+  <p class="lead">Every source used in the roadmap, sorted into knowledge (read to learn), practice (events and datasets) and tools. All are free or have a free plan. Links open outside this page.</p>
+  <div class="filters" id="libf"></div>
+  <div class="cards" id="libc"></div>
+</div></section>
+
+<style>
+.rub{padding:28px 0 56px}
+.comp{border-top:1px solid var(--line);padding:18px 0;display:grid;grid-template-columns:minmax(0,1fr) repeat(3,minmax(0,1.3fr));gap:16px}
+.comp h3{font-size:20px}
+.lvl{font-size:15px}
+.lvl b{display:block;font-size:13px;margin-bottom:2px}
+@media(max-width:820px){.comp{grid-template-columns:1fr}}
+</style>
+<section class="view" id="v-rubric"><div class="wrap rub">
+  <h2>Mastery rubric</h2>
+  <p class="lead">Score yourself at days 20, 40 and 60. You have finished a phase when every row reaches that phase's column. Judge your saved work, not your intentions.</p>
+  <div id="rubc"></div>
+</div></section>
+
+<style>
+.how{padding:28px 0 56px}
+.how .cols2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.how h3{font-size:22px;margin:18px 0 8px}
+.how ul,.how ol{padding-left:1.3em;display:grid;gap:6px}
+@media(max-width:820px){.how .cols2{grid-template-columns:1fr}}
+</style>
+<section class="view" id="v-how"><div class="wrap how">
+  <h2>How to use this roadmap</h2>
+  <div class="cols2">
+    <div>
+      <h3>The daily 60 minutes</h3>
+      <ol>
+        <li>Learn (about 15 minutes): read or watch only what "Read and watch" names.</li>
+        <li>Build (about 35 minutes): follow the guide steps and do the practice tasks. Tick each when done.</li>
+        <li>Reflect (about 10 minutes): check the pass list, save your output, and write one line on what to do better.</li>
+      </ol>
+      <h3>Rules that make it work</h3>
+      <ul>
+        <li>Keep one GitHub repo or folder for this roadmap. Templates, notes and recordings all go there. By day 60 it is your hackathon toolkit and portfolio.</li>
+        <li>Practice with real people when a day says so (interviews, mock judging). Feedback is the fastest teacher.</li>
+        <li>Follow every event's rules on pre-existing code and AI tools, and disclose what you used.</li>
+        <li>Checkpoint days (10, 20, 30, 40, 50, 60) are for testing yourself. If you fall behind, use them to catch up first.</li>
+        <li>Join at least one real event during the 60 days. Day 20 helps you pick one.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Phases at a glance</h3>
+      <ul>
+        <li><b>Beginner (days 1 to 20):</b> learning from past events, judging and rules, Git for teams, web and Streamlit templates, APIs, deploying, problem framing, idea selection, scoping, wireframes, data exploration and charts, AI features, team plans, pitch basics, demo video, submission writing.</li>
+        <li><b>Intermediate (days 21 to 40):</b> picking events and tracks, sponsor tech, backend, database and login, polish, data storytelling, ML baselines and explainability, the AI document Q&amp;A pattern, impact and validation, pitch deck, delivery, Q&amp;A, reliable demos, time plans, debugging under pressure, mock judging.</li>
+        <li><b>Advanced (days 41 to 60):</b> reverse-engineering winners, original ideas, technical depth, team boilerplate, multi-step AI, dashboards, mobile-first, leading teams, online strategy, storytelling, self-judging, sponsor prizes, ideathons, datathon polish, rules and privacy, full rehearsal, season planning.</li>
+      </ul>
+      <h3>To make it fit you better</h3>
+      <ul>
+        <li>The rules and judging criteria of a hackathon you plan to join, so practice days can match it.</li>
+        <li>Your past hackathon projects or feedback, for a sharper day 1 post-mortem.</li>
+      </ul>
+      <h3>Saving and copying</h3>
+      <p>Ticks, notes and your start date stay in this browser on this device. Use "Copy day as text" to paste a day into your notes, or copy the whole plan here.</p>
+      <button class="btn" id="copyAll">Copy whole plan as text</button>
+      <p><button class="btn" id="reset">Reset all progress</button> <span class="saved" id="resetMsg"></span></p>
+    </div>
+  </div>
+</div></section>
+</main>
+
+<script>
+{
+const S={
+devpost:["Devpost hackathons","https://devpost.com/hackathons","Practice","The largest list of online and in-person hackathons. Filter by online, open, and theme."],
+devgallery:["Devpost project gallery","https://devpost.com/software","Knowledge","Thousands of past hackathon projects, including winners. Study their write-ups, videos and repos."],
+mlh:["Major League Hacking (MLH)","https://mlh.io/","Practice","The official student hackathon league: event calendar, Discord community, and beginner resources."],
+ghw:["MLH Global Hack Week","https://ghw.mlh.com/","Practice","Free, week-long online events on a monthly theme (AI, APIs, cloud and more) with daily challenges."],
+devfolio:["Devfolio hacker guide","https://guide.devfolio.co/","Knowledge","How hackathon registration, submission and judging work on Devfolio, a major hackathon platform in Asia."],
+gdg:["Google Developer Groups events","https://gdg.community.dev/","Practice","Local and campus developer events, including student hackathons in the Philippines."],
+jbjudge:["How to win a hackathon: notes from the judging table (JetBrains)","https://blog.jetbrains.com/ai/2026/06/how-to-win-a-hackathon-notes-from-the-judging-table/","Knowledge","Judges explain what separates a winning pitch and demo from a forgettable one."],
+mstips:["Tips for winning hackathons (Microsoft)","https://learn.microsoft.com/en-us/archive/blogs/matt-harrington/tips-for-winning-hackathons","Knowledge","A seasoned organizer's checklist: rules, judging criteria, AV, demo and presentation."],
+devtodp:["How to make your Devpost submissions not suck","https://dev.to/jacklynbiggin/how-to-make-your-devpost-submissions-not-suck-37i0","Knowledge","Writing the submission page and making the demo video, from a hackathon judge and organizer."],
+ycpitch:["How to Pitch Your Company (Michael Seibel, Y Combinator)","https://www.ycombinator.com/library/4b-how-to-pitch-your-company","Knowledge","The two-sentence test, then what to say about your insight, market and traction."],
+halepitch:["How to Pitch Your Startup (Kevin Hale, YC Startup School)","https://www.startupschool.org/videos/77","Knowledge","Video on being clear and concise, with real example pitches."],
+stripepitch:["Pitching your early-stage startup (Stripe Atlas, with YC)","https://stripe.com/atlas/guides/pitching","Knowledge","How to tell your story clearly and what details an audience needs."],
+designkit:["IDEO.org Design Kit: methods","https://www.designkit.org/methods","Knowledge","Free human-centered design methods: interviews, How Might We questions, brainstorming, prototyping."],
+ghskills:["GitHub Skills","https://skills.github.com/","Practice","Free interactive courses on Git, pull requests, resolving conflicts and GitHub Actions."],
+ghpack:["GitHub Student Developer Pack","https://education.github.com/pack","Tool","Free developer tools and credits for verified students."],
+kaggle:["Kaggle Learn","https://www.kaggle.com/learn","Knowledge","Free short courses with exercises: Python, Pandas, Data Visualization, Intro to Machine Learning, ML Explainability."],
+kcomp:["Kaggle competitions","https://www.kaggle.com/competitions","Practice","Datasets and competitions, including always-open beginner and Playground series."],
+st:["Streamlit documentation","https://docs.streamlit.io/","Knowledge","Build data and AI web apps in pure Python, fast."],
+stcloud:["Streamlit Community Cloud","https://docs.streamlit.io/deploy/streamlit-community-cloud","Tool","Deploy Streamlit apps from a GitHub repo for free."],
+hfspaces:["Hugging Face Spaces","https://huggingface.co/docs/hub/spaces-overview","Tool","Host ML demos with Gradio, Docker or static HTML. Check the current plan: free compute rules have changed."],
+figma:["Figma","https://www.figma.com/","Tool","Wireframes and UI mockups. Free plan available; education plans for students."],
+excal:["Excalidraw","https://excalidraw.com/","Tool","Quick hand-drawn wireframes and architecture diagrams in the browser."],
+mdnapi:["MDN: Using the Fetch API","https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch","Knowledge","Calling web APIs from JavaScript and handling JSON."],
+fastapi:["FastAPI tutorial","https://fastapi.tiangolo.com/tutorial/","Knowledge","Build a Python REST API with automatic docs in minutes."],
+supabase:["Supabase documentation","https://supabase.com/docs","Tool","Hosted Postgres database, auth and storage with a free tier."],
+obs:["OBS Studio","https://obsproject.com/","Tool","Free screen recording for demo videos."],
+wcag:["WebAIM: Introduction to web accessibility","https://webaim.org/intro/","Knowledge","Practical accessibility basics: contrast, keyboard use, alt text."],
+ra10173:["Data Privacy Act of 2012 (RA 10173), National Privacy Commission","https://privacy.gov.ph/data-privacy-act/","Knowledge","Philippine law on handling personal data. Relevant when your hack collects user information."]
+};
+
+const P=[{n:"Beginner",c:"var(--b)"},{n:"Intermediate",c:"var(--i)"},{n:"Advanced",c:"var(--a)"}];
+const T3=[["Learn",15],["Build",35],["Reflect",10]];
+const N=60,PH=20;
+
+const D=[
+// ---------- BEGINNER 1-20 ----------
+{t:"Post-mortem of your past hackathons",ty:["All types"],g:"Find out exactly why your last hackathons did not place, so the next 59 days fix the real gaps.",
+L:[["mstips","Read the whole checklist."],["jbjudge","Read what judges say separates winners from the rest."]],
+P:[["devgallery","Open the winning projects of one hackathon you joined, or a similar one."]],
+G:["List the hackathons you joined: theme, team size, what you built, what you presented. (8 min)","For each, score your project 1 to 5 on idea, working demo, design, impact, and pitch. (10 min)","Open 3 winning projects from the same or a similar event. Note what they had that you did not. (20 min)","Write your top 3 gaps (for example: demo crashed, unclear problem, pitch too long). (7 min)","Write your goal for this roadmap in one sentence, such as \"place top 3 in an online hackathon by March\". (5 min)"],
+I:["1. Self-scores for each past hackathon on the five criteria.","2. Notes on 3 winning projects: what they did better.","3. Your top 3 gaps.","4. Your goal sentence."],
+C:["Your gaps are specific (\"demo crashed at login\") rather than vague (\"not good enough\").","You can name one habit of the winners you will copy."],
+O:"hackathon-log.md with the post-mortem and goal."},
+
+{t:"How judging works and how to read rules",ty:["All types"],g:"Learn what judges actually score and how to read rules, requirements and prize tracks before you build.",
+L:[["devfolio","Read the judging and submission pages."],["devtodp","Read the parts on judging criteria and the demo video."]],
+P:[["devpost","Open 3 current or past hackathons and read their full rules."]],
+G:["Open 3 hackathons on Devpost. For each, copy the judging criteria, required submission items, deadline and video length limit. (20 min)","Find what each one says about using code written before the event. (5 min)","List the prize tracks and sponsor prizes, and which ones a small team could realistically target. (10 min)","Write a one-page rules checklist you will fill in for every future hackathon. (10 min)"],
+I:["1. Judging criteria for 3 hackathons.","2. Required submission items and limits for each.","3. Pre-existing code rule for each.","4. Your reusable rules checklist."],
+A:["A typical checklist: deadline and time zone; team size; required items (repo, video, write-up, deck); video length; judging criteria and weights; tracks and sponsor prizes; rules on pre-existing code and AI tools; how and when demos happen."],
+C:["You could say, for any of the 3 events, what would get a team disqualified.","Your checklist fits on one page."],
+O:"rules-checklist.md."},
+
+{t:"Git and GitHub for fast teamwork",ty:["Software and AI","Data"],g:"Work on one codebase with teammates without losing code or breaking each other's work.",
+L:[["ghskills","Do the Introduction to GitHub course."]],
+P:[["ghskills","Then start Resolve merge conflicts."]],
+G:["Learn the team flow: one main branch, a branch per feature, small commits, pull requests. (5 min)","Finish Introduction to GitHub. (15 min)","Do Resolve merge conflicts. (15 min)","Create a practice repo, make a branch, edit the same line on two branches, and resolve the conflict yourself. (15 min)","Write a 5-line team Git rule sheet. (5 min)"],
+I:["1. GitHub Skills: Introduction to GitHub.","2. GitHub Skills: Resolve merge conflicts.","3. A merge conflict you created and resolved.","4. Team Git rules."],
+A:["Sample rules: pull before you start; one branch per feature; commit every 30 to 60 minutes; never push broken code to main; only one person merges in the last hour."],
+C:["You resolved a conflict without deleting anyone's work.","Your rules are short enough to read aloud in 30 seconds."],
+O:"git-rules.md and the practice repo."},
+
+{t:"Your web starter kit",ty:["Software and AI"],g:"Pick one web stack and build a template you can start from in the first 10 minutes of any hackathon.",
+L:[["mdnapi","Skim how fetch works with JSON."],["ghpack","Check which hosting and tools you can claim as a student."]],
+P:[["ghskills","Use GitHub to store the template."]],
+G:["Choose one stack you already know best (for example plain HTML, CSS and JavaScript, or React with Vite). Do not pick a new one. (5 min)","Build a template: a header, one form, one results area, and a loading state. (25 min)","Push it to GitHub as hack-template with a README that says how to run it. (10 min)","Time yourself: clone it into a new folder and run it. Aim for under 3 minutes. (10 min)"],
+I:["1. Stack choice with one reason.","2. Template app with form, results area and loading state.","3. hack-template repo with README.","4. Clone-and-run time."],
+C:["A teammate could run your template from the README alone.","Clone-and-run takes under 3 minutes."],
+O:"hack-template repo."},
+
+{t:"Python data and AI apps with Streamlit",ty:["Data","Software and AI"],g:"Build a working data or AI web app in pure Python, the fastest route for datathons and AI hacks.",
+L:[["st","Do the Get started tutorial."]],
+P:[["kcomp","Download any small public dataset (CSV) to use."]],
+G:["Install Streamlit and run the hello app. (5 min)","Build an app that loads a CSV, shows a table, has one filter, and draws one chart. (30 min)","Add a short description at the top: what the app is for and who it helps. (5 min)","Save it as a second template in GitHub. (10 min)"],
+I:["1. Streamlit app with table, filter and chart.","2. One-sentence purpose at the top of the app.","3. streamlit-template repo."],
+C:["The filter changes the chart.","The app runs from a fresh clone with pip install -r requirements.txt."],
+O:"streamlit-template repo."},
+
+{t:"Working with APIs and secret keys",ty:["Software and AI"],g:"Connect your app to a public or sponsor API safely, which many hackathon prizes require.",
+L:[["mdnapi","Read the guide on making requests and handling responses."]],
+P:[["devpost","Note which sponsor APIs appear across 3 hackathons."]],
+G:["Pick a free public API with no or easy sign-up (for example a weather or public data API). (5 min)","Call it from your web or Streamlit template and show the result. (25 min)","Move any key into an environment file, add that file to .gitignore, and confirm it is not on GitHub. (10 min)","Add an error message for when the API fails or is slow. (10 min)"],
+I:["1. API call working in your template.","2. Key stored outside the code, file in .gitignore.","3. Friendly error state."],
+A:["If you ever push a key to GitHub by mistake, revoke it on the provider's site at once and make a new one. Deleting the commit is not enough."],
+C:["Your repo contains no secret keys.","The app shows a clear message when the API fails."],
+O:"API demo added to a template repo."},
+
+{t:"Deploy in 10 minutes",ty:["Software and AI","Data"],g:"Get a public link for your project, since judges trust what they can open.",
+L:[["stcloud","Read the quickstart."],["hfspaces","Read the overview and the current free plan notes."]],
+P:[["stcloud","Deploy your Streamlit template."]],
+G:["Deploy your Streamlit template on Streamlit Community Cloud. (15 min)","Deploy your web template on GitHub Pages (you already know how) or another free host. (15 min)","Open both links on your phone. Fix anything broken. (10 min)","Write deploy steps for each in your notes. (10 min)"],
+I:["1. Live Streamlit link.","2. Live web template link.","3. Both checked on a phone.","4. Deploy notes."],
+C:["Both links work from a device that is not your laptop.","You could deploy again in under 10 minutes using your notes."],
+O:"deploy-notes.md with both links."},
+
+{t:"Framing the problem",ty:["Ideation","All types"],g:"Turn a vague theme into a sharp problem for a specific user, the base of every winning pitch.",
+L:[["designkit","Read the methods Interview, Define Your Audience, and Create How Might We Questions."]],
+P:[["devgallery","Read the problem statements of 5 winning projects."]],
+G:["Pick a practice theme: campus life, disaster readiness, or small businesses. (2 min)","Write 3 possible users and one pain point each. (10 min)","Interview one real person (a classmate or family member) for 10 minutes about that pain. (15 min)","Write a problem statement: user, pain, why it matters, what happens today. (10 min)","Turn it into 3 How Might We questions. (8 min)"],
+I:["1. Three users and pains.","2. Notes from one real interview.","3. A problem statement.","4. Three How Might We questions."],
+A:["Problem statement pattern: \"[User] struggles to [task] because [cause]. Today they [current workaround], which costs them [time, money, risk].\" Example: \"Owners of small hardware stores struggle to quote prices quickly because prices sit in paper lists. Today they search binders while customers wait.\""],
+C:["Your problem names a real user and comes from a real conversation.","Someone else can tell from your statement who you are helping."],
+O:"problem-framing.md."},
+
+{t:"Generating and picking ideas fast",ty:["Ideation","All types"],g:"Produce many ideas quickly, then pick one with a simple scoring system that matches the judging criteria.",
+L:[["designkit","Read the Brainstorm and Bundle Ideas methods."]],
+P:[["devpost","Use the judging criteria from one real hackathon as your scoring weights."]],
+G:["Using your How Might We questions, sketch 8 ideas in 8 minutes (one minute each). (10 min)","Score each 1 to 5 on: matches judging criteria, can demo in 24 hours, wow factor, real impact. (15 min)","Pick the winner and write its one-sentence description. (10 min)","Write what you would cut if you had only half the time. (10 min)"],
+I:["1. Eight rough ideas.","2. Scores for each on the four criteria.","3. Chosen idea in one sentence.","4. Half-time version of the idea."],
+C:["You picked using scores, not gut feeling alone.","Your idea sentence names the user and the result."],
+O:"ideas.md with scores."},
+
+{t:"Checkpoint 1: one-hour mini hack",ck:1,ty:["Software and AI","Data"],g:"Go from a prompt to a deployed tiny app in one hour, alone.",
+L:[["mstips","Re-read the first five tips."]],
+P:[["stcloud","Deploy here or on GitHub Pages."]],
+G:["Practice prompt: build a tool that helps students find something on campus (study spots, food under 100 pesos, printing shops), using made-up sample data. (2 min)","Plan for 5 minutes: one screen, one feature. (5 min)","Build from your template. (35 min)","Deploy and test on your phone. (10 min)","Write what slowed you down most. (8 min)"],
+I:["1. Working app from the prompt.","2. Public link.","3. The one thing that slowed you down most."],
+C:["It is deployed and works on a phone within the hour.","You know which skill to speed up next."],
+O:"mini-hack-1 repo and link. Week 1 to 2 done."},
+
+{t:"Scoping the MVP and the one wow feature",ty:["All types"],g:"Decide what to build and what not to, so you finish with a polished core instead of a broken everything.",
+L:[["jbjudge","Re-read the advice on the demo."]],
+P:[["devgallery","Pick one winning project and list what it actually built versus what it only described."]],
+G:["Take your day 9 idea. List every feature you could build. (8 min)","Mark each Must, Should, Could, Won't for a 24-hour build. (10 min)","Pick one wow feature: the single moment that makes judges react in the demo. (10 min)","Write the demo path: the exact 5 to 7 clicks you will show. (12 min)","Remove anything not on the demo path from Must. (10 min)"],
+I:["1. Full feature list.","2. MoSCoW labels.","3. One wow feature.","4. The demo path."],
+A:["Rule of thumb: Must = only what the demo path needs. Everything else waits until the demo path works end to end."],
+C:["Your Must list could be built by 2 people in about 12 hours.","Your demo path has 7 steps or fewer."],
+O:"scope.md."},
+
+{t:"Wireframes and usable UI",ty:["Software and AI","Ideation"],g:"Design screens that a judge understands at a glance, before you code them.",
+L:[["wcag","Read the introduction and the section on principles."]],
+P:[["figma","Or use Excalidraw for quick sketches."],["excal","Fast, free wireframes."]],
+G:["Wireframe the screens on your demo path in Excalidraw or Figma. Boxes and labels only. (20 min)","Check each screen: one main action, a clear title, readable text, enough contrast. (10 min)","Show it to someone for 2 minutes without explaining. Note where they get stuck. (10 min)","Fix the wireframe. (10 min)"],
+I:["1. Wireframes for every screen on the demo path.","2. Notes from one quick user test.","3. Revised wireframes."],
+C:["A first-time viewer can find the main action on each screen in 5 seconds.","Text and buttons are big enough on a phone."],
+O:"wireframes image in your repo."},
+
+{t:"Data exploration for datathons",ty:["Data"],g:"Explore a new dataset fast and find questions worth answering.",
+L:[["kaggle","Do the Pandas course lessons on summary functions and grouping."]],
+P:[["kcomp","Pick a small public dataset you have not seen."]],
+G:["Load the dataset and check rows, columns, types and missing values. (10 min)","Write 5 questions a decision-maker might ask about it. (5 min)","Answer 3 of them with groupby and summary statistics. (25 min)","Note one surprising finding and one data-quality problem. (10 min)"],
+I:["1. Data overview: shape, types, missing values.","2. Five questions.","3. Answers to three, with code.","4. One surprise and one data-quality issue."],
+C:["Each answer is a number or short table, not a guess.","You found at least one data problem a judge might ask about."],
+O:"eda notebook in your repo."},
+
+{t:"Charts that make one point",ty:["Data","Ideation"],g:"Turn findings into charts that judges understand in seconds.",
+L:[["kaggle","Do the Data Visualization course lessons on line and bar charts and choosing plot types."]],
+P:[["kcomp","Use your day 13 dataset."]],
+G:["For your 3 answers, pick the right chart: bar for comparing groups, line for change over time, scatter for relationships. (5 min)","Make each chart with a title that states the finding, not the variable names. (25 min)","Remove anything that does not help: extra colors, gridlines, 3D. (10 min)","Write one sentence under each chart: so what? (10 min)"],
+I:["1. Three charts.","2. Finding-style titles.","3. One so-what sentence per chart."],
+A:["Weak title: \"Sales by month\". Strong title: \"Sales drop 40% every June, when school starts\"."],
+C:["Each chart title is a full finding.","Someone can read each chart's point in 5 seconds."],
+O:"Three charts in your repo."},
+
+{t:"Adding an AI feature",ty:["Software and AI"],g:"Add a useful AI feature to an app, with structured output and a fallback when it fails.",
+L:[["st","Read the guide on building a basic chat app or LLM app."]],
+P:[["ghpack","Check for free AI or cloud credits you can use."]],
+G:["Pick an AI feature that serves your day 9 user, for example summarizing, classifying or answering questions about their data. (5 min)","Call an LLM API you have access to (a sponsor's, a free tier, or student credits). (20 min)","Ask for structured output (a short JSON with fields) and display it nicely. (10 min)","Add a fallback: a clear message or cached example when the API fails or is slow. (10 min)","Note the cost or rate limit. (5 min)"],
+I:["1. Working AI feature in your template.","2. Structured output displayed in the UI.","3. Fallback when the call fails.","4. Cost or rate limit noted."],
+A:["Judges reward AI that solves the user's problem better than a simple rule would. Be ready to answer: why AI here, and what happens when it is wrong?"],
+C:["The app still works, with a clear message, when the AI call fails.","You can explain why AI is needed for this feature."],
+O:"AI feature in a template repo."},
+
+{t:"Team roles and the hour-by-hour plan",ty:["All types"],g:"Run a team like a pit crew: clear roles, a task board and a timeline.",
+L:[["mstips","Re-read the tips on teams and timing."]],
+P:[["ghskills","Use GitHub Projects or any free board for tasks."]],
+G:["Define 4 roles for a team of 3 or 4: builder (frontend), builder (backend or data), designer, pitch lead. As an all-rounder, mark which you can cover. (10 min)","Write a 24-hour plan: idea locked by hour 2, demo path working by hour 12, feature freeze at hour 18, pitch practice from hour 20. (15 min)","Make a task board with columns To do, Doing, Done, and fill it for your day 11 scope. (15 min)","Write how your team will decide when you disagree. (10 min)"],
+I:["1. Role list with who covers what.","2. 24-hour plan with checkpoints.","3. Task board for your scope.","4. Disagreement rule."],
+A:["A simple disagreement rule: debate for 5 minutes, then the person who owns that area decides, and everyone commits."],
+C:["Your plan has a feature freeze and time for pitch practice.","Every Must task has an owner."],
+O:"team-plan.md and a task board."},
+
+{t:"Pitch basics",ty:["All types"],g:"Explain your project in two sentences, then in a tight 3-minute pitch.",
+L:[["ycpitch","Read the whole article."],["halepitch","Watch the parts on being clear and concise."]],
+P:[["devgallery","Read 3 winners' one-line descriptions."]],
+G:["Write your day 9 idea in two sentences: what it does and who it helps. Send it to a friend and ask them to explain it back. (10 min)","Outline a 3-minute pitch: problem (30 s), solution (20 s), live demo (90 s), how it works (20 s), impact and next steps (20 s). (15 min)","Say it out loud with a timer, twice. (15 min)","Cut anything that is not about the user, the demo or the impact. (10 min)"],
+I:["1. Two-sentence description and your friend's explanation back.","2. 3-minute pitch outline.","3. Two timed run-throughs.","4. Cut list."],
+C:["Your friend could explain your project back correctly.","Your pitch fits in 3 minutes with the demo as the longest part."],
+O:"pitch-v1.md."},
+
+{t:"The 2-minute demo video",ty:["Online","All types"],g:"Make a demo video that works even when judges never meet you, as in online hackathons.",
+L:[["devtodp","Re-read the section on the demo video."]],
+P:[["obs","Record your screen and voice."]],
+G:["Write a script: hook (10 s), problem (15 s), demo of the wow feature (60 s), how it works (20 s), impact (15 s). (10 min)","Record your mini-hack or template with OBS. (20 min)","Trim it to under 2 minutes and add captions or on-screen text for key points. (15 min)","Upload as unlisted and watch it on your phone. (5 min)"],
+I:["1. Video script.","2. Recorded demo.","3. Edited video under 2 minutes.","4. Unlisted upload link."],
+C:["A viewer understands the problem in the first 20 seconds.","The video stays under the time limit."],
+O:"demo-video link in your log."},
+
+{t:"Writing the submission and README",ty:["Online","All types"],g:"Write a submission page and README that score points on their own.",
+L:[["devtodp","Read the advice on using Devpost's headings."]],
+P:[["devgallery","Read 3 winning submission pages fully."]],
+G:["Use the standard headings: Inspiration, What it does, How we built it, Challenges, Accomplishments, What we learned, What's next. (5 min)","Write a submission for your mini-hack under those headings. (25 min)","Add the video link, live link, repo link and 2 screenshots. (10 min)","Check it against a judging criteria list: does each criterion have a paragraph that proves it? (10 min)"],
+I:["1. Full submission text.","2. Links and screenshots.","3. Criteria check."],
+C:["Every judging criterion is addressed in the text.","A judge could understand the project without the video."],
+O:"submission.md in your mini-hack repo."},
+
+{t:"Checkpoint 2: sign up for a real event",ck:1,ty:["All types","Online"],g:"Close the beginner phase by committing to a real hackathon and preparing for it.",
+L:[["ghw","Check the next Global Hack Week theme and dates."],["devpost","Filter for online hackathons open to students."]],
+P:[["mlh","Browse the event calendar."],["gdg","Check local events in the Philippines."]],
+G:["Find 3 hackathons in the next 2 months that you could join (online or in Metro Manila). (15 min)","Fill your rules checklist (day 2) for the best one. (15 min)","Register, or set a reminder for registration. Invite teammates or join the event's team-finding channel. (10 min)","Score yourself on the rubric's Beginner column. (10 min)"],
+I:["1. Three upcoming hackathons.","2. Rules checklist for the chosen one.","3. Registration or reminder set.","4. Rubric scores."],
+C:["You have a real hackathon on your calendar.","Rubric: Beginner level in every row, or a plan for the gaps."],
+O:"Updated hackathon-log.md. Beginner phase done."},
+
+// ---------- INTERMEDIATE 21-40 ----------
+{t:"Choosing events and targeting prize tracks",ty:["All types"],g:"Pick hackathons and tracks where your team has a real chance, instead of only the main prize.",
+L:[["devfolio","Read how sponsor prizes and tracks work."]],
+P:[["devpost","Read the prize lists of 5 hackathons."]],
+G:["For 5 hackathons, list the main prize and every track or sponsor prize. (15 min)","Estimate competition: number of participants and how specialized each track is. (10 min)","Pick 2 tracks per event that fit your skills and could stack with the main prize. (15 min)","Check the rules on how many tracks one project can enter. (10 min)"],
+I:["1. Prize and track list for 5 events.","2. Competition estimates.","3. Two target tracks per event.","4. Multiple-track rules."],
+C:["You can explain why your chosen tracks fit your team better than others.","You know the rule on entering several tracks."],
+O:"track-strategy.md."},
+
+{t:"Learning a sponsor's tech in 30 minutes",ty:["Software and AI"],g:"Get a hello-world working with an unfamiliar API or tool fast, since sponsor prizes often require it.",
+L:[["ghw","Look at a past week's sponsor challenges."]],
+P:[["devpost","Pick one sponsor API from a real hackathon's prize list."]],
+G:["Open the sponsor's quickstart. Ignore everything except the shortest path to one working call. (5 min)","Get the hello-world working. Time yourself. (25 min)","Add it to your template as a reusable module. (10 min)","Write a 5-line cheat sheet: install, auth, one call, one gotcha. (10 min)"],
+I:["1. Working sponsor hello-world.","2. Time taken.","3. Module in your template.","4. Cheat sheet."],
+C:["Hello-world in under 30 minutes.","Your cheat sheet lets a teammate do it in 10."],
+O:"sponsor-cheatsheet.md."},
+
+{t:"A quick backend API",ty:["Software and AI"],g:"Build a small backend your frontend can call, for logic or data you cannot keep in the browser.",
+L:[["fastapi","Do the first steps and path parameters pages."]],
+P:[["ghskills","Store it in your templates."]],
+G:["Create a FastAPI app with two endpoints: one GET that returns a list, one POST that adds an item. (25 min)","Open the automatic docs page and test both endpoints. (10 min)","Call one endpoint from your web template. (10 min)","Note how you would deploy it on a free host. (5 min)"],
+I:["1. FastAPI app with GET and POST.","2. Tested in the docs page.","3. Called from your frontend.","4. Deploy note."],
+C:["Both endpoints work from the frontend.","You can add a new endpoint in under 5 minutes."],
+O:"api-template repo."},
+
+{t:"Database and login without the pain",ty:["Software and AI"],g:"Add saved data and user login fast with a hosted service.",
+L:[["supabase","Read the quickstart for your frontend framework."]],
+P:[["supabase","Create a free project."]],
+G:["Create a Supabase project and one table that fits your day 9 idea. (10 min)","Connect your web template and save and read rows. (20 min)","Add email login if time allows. (10 min)","Write the security rule you would need so users only see their own data. (10 min)"],
+I:["1. Supabase project and table.","2. Save and read from your template.","3. Optional login.","4. Access rule notes."],
+A:["Only collect personal data you truly need for the demo. Use fake sample users in demos."],
+C:["Data persists after a page refresh.","You know which users can read which rows."],
+O:"Database module in your template."},
+
+{t:"Making it look finished, fast",ty:["Software and AI","Ideation"],g:"Polish a UI quickly with a component library and a few design rules, because judges notice polish.",
+L:[["wcag","Re-read contrast and keyboard sections."]],
+P:[["figma","Use your day 12 wireframes."]],
+G:["Add a CSS framework or component library you already know to your template. (10 min)","Apply 5 rules: one font, two colors plus neutrals, consistent spacing, clear primary button, real sample data instead of lorem ipsum. (25 min)","Check on a phone. (5 min)","Take before and after screenshots. (10 min)"],
+I:["1. Styled template.","2. The 5 rules applied.","3. Phone check.","4. Before and after screenshots."],
+C:["No placeholder text remains.","The primary action is obvious on every screen."],
+O:"Polished template and screenshots."},
+
+{t:"Data storytelling for datathons",ty:["Data"],g:"Turn analysis into a story: finding, evidence, recommendation.",
+L:[["kaggle","Re-read the choosing plot types lesson."]],
+P:[["kcomp","Use your day 13 dataset or a new one."]],
+G:["Write the big question a decision-maker cares about. (5 min)","Find 3 findings that answer it, each with one chart. (25 min)","Write a recommendation for each finding: who should do what. (10 min)","Arrange them as a 4-slide story: question, findings, recommendations, limits of the data. (10 min)"],
+I:["1. Big question.","2. Three findings with charts.","3. Three recommendations.","4. 4-slide outline."],
+C:["Every recommendation is backed by a finding.","You state at least one limit of the data."],
+O:"datathon-story.md and charts."},
+
+{t:"A machine learning baseline in an hour",ty:["Data"],g:"Build, evaluate and explain a simple model quickly, which is the core of many datathons.",
+L:[["kaggle","Do the Intro to Machine Learning lessons on model validation and random forests."]],
+P:[["kcomp","Pick a beginner competition dataset."]],
+G:["Split data into train and validation sets. (5 min)","Train a simple baseline (for example the most common class or the mean) and a random forest. (25 min)","Compare them with one fitting metric. (10 min)","Write what the score means for a real user. (10 min)"],
+I:["1. Train and validation split.","2. Baseline score.","3. Random forest score.","4. Plain-language meaning of the score."],
+C:["You report the baseline next to your model.","You never evaluated on the training data."],
+O:"ml-baseline notebook."},
+
+{t:"Explaining a model to judges",ty:["Data","Software and AI"],g:"Show judges why your model decides what it does, which builds trust.",
+L:[["kaggle","Do the Machine Learning Explainability lessons on permutation importance and partial plots."]],
+P:[["kcomp","Use your day 27 model."]],
+G:["Compute permutation importance for your model. (15 min)","Make one chart of the top features. (10 min)","Write one sentence for each of the top 3 features: what it means for the user. (15 min)","Write one risk: where the model could be unfair or wrong. (10 min)"],
+I:["1. Permutation importance.","2. Top features chart.","3. Plain-language explanations.","4. One risk."],
+C:["A non-technical judge would understand your top 3 features.","You named a real risk and how you would check it."],
+O:"Explainability notes and chart."},
+
+{t:"The AI app pattern: answering from your own data",ty:["Software and AI"],g:"Build the most common AI hackathon pattern: an app that answers questions using a small set of documents.",
+L:[["st","Read the chat app guide again, focusing on how messages are stored."]],
+P:[["hfspaces","Browse a few example document Q&A demos for ideas."]],
+G:["Collect 5 short documents about one topic (for example school policies). (5 min)","Build the simplest version: find the most relevant document by keyword match, then send it with the question to an LLM. (25 min)","Ask 5 test questions and mark each answer right or wrong. (10 min)","Add a note under answers: \"Based on: [document name]\". (10 min)"],
+I:["1. Five source documents.","2. Working question-answer app.","3. Five test results.","4. Source shown under each answer."],
+C:["At least 4 of 5 test answers are correct.","Users can see which document each answer came from."],
+O:"doc-qa repo."},
+
+{t:"Checkpoint 3: one-hour datathon sprint",ck:1,ty:["Data"],g:"Go from a new dataset to a 3-slide insight story in one hour.",
+L:[["kaggle","Quick review of your Pandas notes."]],
+P:[["kcomp","Pick a dataset you have never seen."]],
+G:["Read the data description and write the big question. (5 min)","Explore and find 2 findings with charts. (35 min)","Make 3 slides: question, findings, recommendation. (15 min)","Note your weakest step. (5 min)"],
+I:["1. Big question.","2. Two findings with charts.","3. Three slides.","4. Weakest step."],
+C:["Finished within 60 minutes.","Each slide has a one-sentence message."],
+O:"datathon-sprint folder. Intermediate phase halfway."},
+
+{t:"Impact and business thinking",ty:["Ideation"],g:"Show judges why your idea matters and how it could last, which is key in ideation and social-impact hackathons.",
+L:[["stripepitch","Read the parts on market and business model."]],
+P:[["devgallery","Find 2 social-impact winners and note how they showed impact."]],
+G:["Estimate how many people have your day 8 problem, with a source or a clear assumption. (15 min)","Write who would pay or fund it (users, schools, local government, sponsors). (10 min)","Pick one measurable impact, such as hours saved per week. (10 min)","Write a one-paragraph impact statement. (15 min)"],
+I:["1. Size estimate with source or assumption.","2. Who pays or funds it.","3. One measurable impact.","4. Impact paragraph."],
+C:["Every number has a source or a stated assumption.","Your impact is something you could measure in a pilot."],
+O:"impact.md."},
+
+{t:"Validating with real users",ty:["Ideation","All types"],g:"Bring evidence into your pitch by testing the idea with real people.",
+L:[["designkit","Re-read the Interview method."]],
+P:[["devgallery","Note any winner that quoted users or test results."]],
+G:["Write 5 open questions about the problem, not about your solution. (10 min)","Talk to 3 people for about 5 minutes each, or send a short form to 10. (25 min)","Summarize: what surprised you, and one quote you could use. (10 min)","Change one thing in your idea based on what you learned. (5 min)"],
+I:["1. Five interview questions.","2. Notes from 3 people or 10 form replies.","3. Surprise and one quote.","4. One change to the idea."],
+C:["Your questions do not lead people to the answer you want.","You changed something because of evidence."],
+O:"validation.md."},
+
+{t:"Building the pitch deck",ty:["All types"],g:"Make a short deck that supports the demo instead of replacing it.",
+L:[["ycpitch","Re-read the sections on what to say first."]],
+P:[["devgallery","Look at decks or slides linked from winning projects."]],
+G:["Build 6 slides: title with one-liner, problem with evidence, solution, live demo marker, how it works (one diagram), impact and next steps. (30 min)","Keep text to one sentence per slide plus one visual. (10 min)","Add the team slide only if the event asks for it. (5 min)","Export as PDF as a backup. (5 min)"],
+I:["1. Six-slide deck.","2. One sentence and one visual per slide.","3. PDF backup."],
+C:["Someone can read any slide in 5 seconds.","The demo is the centre of the pitch, not the slides."],
+O:"pitch-deck.pdf."},
+
+{t:"Delivery and timing",ty:["All types"],g:"Deliver the pitch with confidence, on time, with a clean handoff to the demo.",
+L:[["halepitch","Re-watch the example pitches."]],
+P:[["obs","Record yourself."]],
+G:["Record your full pitch with the deck and the demo. (10 min)","Watch it and note filler words, slides you read aloud, and time per section. (10 min)","Practice the transitions, especially into and out of the demo. (15 min)","Record again and compare. (15 min)"],
+I:["1. First recording.","2. Notes on filler words and timing.","3. Second recording.","4. Improvements noted."],
+C:["Second version is within the time limit with fewer filler words.","You never read slides word for word."],
+O:"Two pitch recordings."},
+
+{t:"Preparing for judge questions",ty:["All types"],g:"Answer judges' questions clearly, since Q&A often decides close scores.",
+L:[["jbjudge","Note any questions judges mention."]],
+P:[["devgallery","Use your own project for practice."]],
+G:["Write 15 likely questions: technical, impact, business, originality, what's next. (15 min)","Write a 2 to 3 sentence answer for each. (20 min)","Have a friend ask 5 at random while you answer out loud. (10 min)","Rewrite the 3 answers that felt weakest. (5 min)"],
+I:["1. Fifteen likely questions.","2. Short answers.","3. Five practiced aloud.","4. Three rewritten answers."],
+A:["Common questions: What did you build during the event versus before? What happens when the AI is wrong? Who would use this first? How is this different from existing apps? What would you build next with one more week?"],
+C:["Every answer is under 30 seconds.","You answer \"I don't know yet, but here is how we'd find out\" instead of bluffing."],
+O:"qa-prep.md."},
+
+{t:"A demo that cannot fail",ty:["Software and AI","Data"],g:"Make your live demo reliable: prepared data, a fixed path and backups.",
+L:[["jbjudge","Re-read: remove every place the demo could stall."],["mstips","Re-read the tip on AV problems."]],
+P:[["obs","Record a backup video of the demo path."]],
+G:["Seed the app with realistic demo data so you never type much live. (15 min)","Walk your demo path 3 times and fix anything slow or flaky. (15 min)","Record a backup video of the demo path. (10 min)","Write your fallback plan: no internet, API down, projector problems. (10 min)"],
+I:["1. Seeded demo data.","2. Three clean demo runs.","3. Backup video.","4. Fallback plan."],
+C:["Your demo runs the same way 3 times in a row.","You can switch to the backup in under 10 seconds."],
+O:"demo-runbook.md."},
+
+{t:"Time plans for every format",ty:["All types","Online"],g:"Plan your time for 24-hour, 36-hour and week-long online hackathons, including sleep.",
+L:[["mstips","Re-read the timing advice."]],
+P:[["ghw","Look at how a week-long online event is structured."]],
+G:["Write an hour-by-hour plan for a 24-hour event. (15 min)","Adapt it for 36 hours, adding a sleep block. (10 min)","Write a day-by-day plan for a 7-day online hackathon done after classes. (15 min)","Mark the non-negotiable checkpoints in each. (10 min)"],
+I:["1. 24-hour plan.","2. 36-hour plan with sleep.","3. 7-day online plan.","4. Checkpoints marked."],
+A:["Shared checkpoints: idea locked early; demo path works end to end by the middle; feature freeze with at least a quarter of the time left; pitch practice and submission before the final hour."],
+C:["Every plan ends with at least 2 hours (or 1 day online) for submission and practice.","Sleep is planned, not left to chance."],
+O:"time-plans.md."},
+
+{t:"Debugging under pressure and cutting scope",ty:["Software and AI"],g:"Stay calm when things break, and know when to cut a feature instead of fixing it.",
+L:[["mstips","Re-read the tips on staying focused."]],
+P:[["ghskills","Use your own repos for practice."]],
+G:["Write a 4-step bug routine: reproduce, read the error, check the last change, ask for a second pair of eyes after 20 minutes. (10 min)","Break your template on purpose in 3 ways and fix each with the routine, timing yourself. (25 min)","Write your cut rule: if a feature is not working by a set time, cut it or fake it with sample data. (10 min)","Add both to your team plan. (5 min)"],
+I:["1. Bug routine.","2. Three bugs fixed with times.","3. Cut rule.","4. Added to team plan."],
+C:["Each bug was fixed in under 15 minutes.","Your cut rule has a specific time, not \"when it's too late\"."],
+O:"Updated team-plan.md."},
+
+{t:"Polish judges notice",ty:["Software and AI","Ideation"],g:"Add the small touches that make a project feel finished.",
+L:[["wcag","Re-read the basics checklist."]],
+P:[["devgallery","Note polish details in 3 winners."]],
+G:["Add loading states, empty states and error messages to your best project. (20 min)","Add a favicon, page title and clear app name. (10 min)","Check contrast and font size on a phone. (10 min)","Add a short how-to line on the first screen. (10 min)"],
+I:["1. Loading, empty and error states.","2. Name, title and icon.","3. Phone check.","4. First-screen how-to line."],
+C:["No screen is blank while loading.","A new user knows what to do on the first screen."],
+O:"Polished project and screenshots."},
+
+{t:"Checkpoint 4: full mock judging",ck:1,ty:["All types"],g:"Present your best project to friends who score it with a real rubric.",
+L:[["devpost","Take the judging criteria from a real event."]],
+P:[["obs","Record the session."]],
+G:["Give 2 or 3 friends a scoring sheet with real judging criteria. (5 min)","Pitch, demo and take questions within the event's time limit. (15 min)","Collect scores and their single biggest suggestion. (15 min)","Score yourself on the rubric's Intermediate column. (15 min)"],
+I:["1. Scoring sheet.","2. Recorded pitch, demo and Q&A.","3. Scores and suggestions.","4. Rubric scores."],
+C:["You stayed within the time limit.","Rubric: Intermediate level in every row, or a plan for the gaps."],
+O:"Mock judging results. Intermediate phase done."},
+
+// ---------- ADVANCED 41-60 ----------
+{t:"Reverse-engineering winners",ty:["All types"],g:"Find the patterns behind winning projects in the kinds of events you target.",
+L:[["jbjudge","Re-read it with fresh eyes."]],
+P:[["devgallery","Pick 5 winners from recent hackathons similar to your targets."]],
+G:["For each winner, note: problem, user, wow feature, tech, how impact was shown, video length. (30 min)","Find 3 patterns they share. (10 min)","Write how your next project will use each pattern. (10 min)"],
+I:["1. Notes on 5 winners.","2. Three shared patterns.","3. How you will use each."],
+C:["Your patterns are specific enough to act on.","You can name what made each winner memorable."],
+O:"winner-patterns.md."},
+
+{t:"Original ideas from unique insight",ty:["Ideation","All types"],g:"Find ideas judges have not seen ten times, by starting from something you know that others do not.",
+L:[["ycpitch","Re-read the part on unique insight."]],
+P:[["devgallery","Search the gallery to check if your idea already exists."]],
+G:["List 5 things you know well that most hackers do not (a family business, a local community, a hobby, your course). (10 min)","For each, write one real problem in that world. (10 min)","Combine one problem with one technology you can use well. Write 3 ideas. (15 min)","Search Devpost for each to check originality. (15 min)"],
+I:["1. Five areas of insider knowledge.","2. One problem each.","3. Three combined ideas.","4. Originality check results."],
+C:["At least one idea has no close match in the gallery.","Each idea is rooted in something you know firsthand."],
+O:"insight-ideas.md."},
+
+{t:"Showing technical depth",ty:["Software and AI","Data"],g:"Make the hard part of your project visible to judges.",
+L:[["jbjudge","Note how judges react to technical explanations."]],
+P:[["excal","Draw the architecture."]],
+G:["Draw an architecture diagram of your best project: frontend, backend, data, AI, external APIs. (15 min)","Pick the hardest technical piece and write what made it hard in 3 sentences. (10 min)","Make one slide that shows it simply. (15 min)","Practice explaining it in 30 seconds. (10 min)"],
+I:["1. Architecture diagram.","2. Hardest piece explained.","3. Technical slide.","4. 30-second explanation."],
+C:["A non-expert judge can follow the diagram.","Your 30-second explanation shows real work without jargon overload."],
+O:"architecture.png and slide."},
+
+{t:"Your team boilerplate",ty:["Software and AI"],g:"Combine everything into one starter repo so your team builds features from minute one.",
+L:[["ghskills","Review GitHub template repositories."]],
+P:[["ghskills","Turn your repo into a template."]],
+G:["Merge your web template, API module, database module and AI module into one repo. (25 min)","Add a README: setup in 5 steps, environment variables, deploy steps. (15 min)","Mark it as a template repository on GitHub. (5 min)","Ask a teammate to set it up from the README. (5 min)"],
+I:["1. Combined boilerplate.","2. README with setup and deploy.","3. Template repository.","4. Teammate setup test."],
+A:["Check each hackathon's rules on pre-existing code. Many allow your own boilerplate and open-source libraries but require the project itself to be built during the event. When unsure, ask organizers and disclose it."],
+C:["A teammate set it up from the README alone.","It contains no secrets."],
+O:"hack-boilerplate template repo."},
+
+{t:"A multi-step AI feature with checks",ty:["Software and AI"],g:"Build an AI feature that does several steps and checks its own output.",
+L:[["st","Review the chat and state management docs."]],
+P:[["hfspaces","Look at a few multi-step AI demos for ideas."]],
+G:["Design a 3-step flow, for example extract details, check them against rules, then draft a response. (10 min)","Build it, one LLM call per step. (25 min)","Add one automatic check, such as required fields present, with a retry or a warning. (10 min)","Test with 5 inputs, including 1 tricky one. (5 min)"],
+I:["1. Three-step flow design.","2. Working flow.","3. Automatic check.","4. Five test results."],
+C:["The check catches at least one bad output in testing.","Users see a warning instead of a silent wrong answer."],
+O:"ai-flow repo."},
+
+{t:"An interactive data product",ty:["Data"],g:"Turn analysis into a dashboard judges can explore themselves.",
+L:[["st","Read about widgets and layouts."]],
+P:[["stcloud","Deploy it."]],
+G:["Use your day 26 datathon story as the base. (5 min)","Build a Streamlit dashboard: headline finding at top, 2 filters, 3 charts, recommendations at bottom. (30 min)","Deploy and test on a phone. (10 min)","Write a 3-line guide on how to explore it. (5 min)"],
+I:["1. Dashboard with headline, filters, charts, recommendations.","2. Deployed link.","3. Exploration guide."],
+C:["The headline finding is visible without scrolling.","Filters change all relevant charts."],
+O:"dashboard link."},
+
+{t:"Mobile-first and responsive",ty:["Software and AI"],g:"Make your app work well on phones, where many users and some judges will open it.",
+L:[["wcag","Review touch target and text size guidance."]],
+P:[["figma","Sketch the phone layout first."]],
+G:["Open your best project on a phone and list every problem. (10 min)","Fix layout: stack columns, larger buttons, readable text. (25 min)","Test with someone else's phone. (5 min)","Take phone screenshots for your submission. (10 min)"],
+I:["1. Phone problem list.","2. Fixes applied.","3. Test on another phone.","4. Phone screenshots."],
+C:["Nothing needs sideways scrolling.","Buttons are easy to tap with a thumb."],
+O:"Responsive project and screenshots."},
+
+{t:"Building and leading a balanced team",ty:["All types"],g:"Recruit and lead teammates so skills cover build, design, data and pitch.",
+L:[["mlh","Check how the MLH Discord helps hackers find teams."]],
+P:[["ghw","Join the community channels to meet possible teammates."]],
+G:["Write your team needs given your own all-rounder strengths. (10 min)","Write a short team-finding post: what you bring, who you need, your target event. (10 min)","Write a 1-page team agreement: roles, working hours, communication, how credit and prizes are shared. (20 min)","Share your post with classmates or a community channel. (10 min)"],
+I:["1. Team needs.","2. Team-finding post.","3. Team agreement.","4. Post shared."],
+C:["Your agreement covers prize sharing before the event.","Your post is specific about skills needed."],
+O:"team-agreement.md."},
+
+{t:"Online hackathon strategy",ty:["Online"],g:"Win remote events, where the video and write-up are often all judges see.",
+L:[["devtodp","Re-read it as a checklist."]],
+P:[["devpost","Pick an upcoming online hackathon."]],
+G:["Plan async teamwork: shared board, daily 15-minute check-in, one owner per deliverable. (15 min)","Plan the video and write-up timeline: draft halfway, final a day early. (10 min)","List the risks for remote events: time zones, upload failures, missed deadlines. Write a fix for each. (15 min)","Fill your rules checklist for the chosen event. (10 min)"],
+I:["1. Async teamwork plan.","2. Video and write-up timeline.","3. Risks and fixes.","4. Rules checklist filled."],
+C:["You submit a full draft before the final day.","Deadline time zone is converted to Philippine time."],
+O:"online-plan.md."},
+
+{t:"Checkpoint 5: speed hack with a random prompt",ck:1,ty:["All types"],g:"Show how far you have come: idea, build and pitch from a random prompt in one hour.",
+L:[["jbjudge","Quick reread before starting."]],
+P:[["hfspaces","Or deploy on Streamlit Community Cloud or GitHub Pages."]],
+G:["Ask a friend to give you a theme, or pick one at random from a past hackathon. (2 min)","Idea and scope in 8 minutes using your scoring method. (8 min)","Build from your boilerplate. (35 min)","Record a 2-minute pitch video. (15 min)"],
+I:["1. Idea and scope notes.","2. Deployed app.","3. 2-minute pitch video."],
+C:["Deployed and pitched within the hour.","The pitch shows a working wow feature."],
+O:"speed-hack repo and video. Advanced phase halfway."},
+
+{t:"Storytelling that sticks",ty:["All types"],g:"Open strong and make judges remember your project after 20 others.",
+L:[["halepitch","Re-watch the example pitches."],["stripepitch","Re-read the storytelling parts."]],
+P:[["obs","Record yourself."]],
+G:["Write 3 different opening hooks: a user story, a surprising number, or a quick live moment. (15 min)","Rewrite your demo as a before and after story for one named user. (15 min)","Write a closing line that repeats your one-sentence pitch. (5 min)","Record and pick the best hook. (15 min)"],
+I:["1. Three hooks.","2. Before and after demo story.","3. Closing line.","4. Recording with the best hook."],
+C:["Your opening makes the problem felt within 20 seconds.","Your closing line is the same as your one-sentence pitch."],
+O:"pitch-v2.md and recording."},
+
+{t:"Scoring yourself like a judge",ty:["All types"],g:"Find and fix your weakest criterion before the event ends.",
+L:[["mstips","Re-read: attend to all criteria, not just one."]],
+P:[["devpost","Use a real event's criteria."]],
+G:["Score your best project on each judging criterion from 1 to 5, with evidence. (15 min)","Find the lowest score. Write 3 ways to raise it by 1 point in 2 hours. (15 min)","Do the cheapest one now. (15 min)","Score again. (5 min)"],
+I:["1. Self-scores with evidence.","2. Three improvement ideas for the weakest criterion.","3. One done.","4. New score."],
+C:["You raised your weakest criterion by at least 1 point.","Every score has evidence, not a feeling."],
+O:"self-judging.md."},
+
+{t:"Sponsor prizes the right way",ty:["Software and AI","All types"],g:"Win sponsor prizes by using their tech meaningfully, within the rules.",
+L:[["devfolio","Re-read how sponsor prize judging works."]],
+P:[["devpost","Study 3 past sponsor prize winners."]],
+G:["For 3 sponsor prize winners, write how central the sponsor's tech was. (20 min)","For your target event, pick 1 or 2 sponsors whose tech genuinely improves your idea. (15 min)","Write how you will show their tech in the demo and the write-up. (10 min)","Check the rules on entering several prizes. (5 min)"],
+I:["1. Analysis of 3 sponsor winners.","2. Chosen sponsors and why.","3. How you will show their tech.","4. Rule check."],
+C:["Each sponsor tech you use is part of the core feature, not a sticker.","You follow the event's rule on multiple prizes."],
+O:"sponsor-plan.md."},
+
+{t:"After the hackathon",ty:["All types"],g:"Turn every hackathon into portfolio value, connections and future wins.",
+L:[["ghpack","Check free hosting or domain options for keeping projects alive."]],
+P:[["devgallery","Update your own Devpost profile."]],
+G:["Write a post-hackathon template: what we built, what worked, what to change, people met. (10 min)","Clean up one past project: README, screenshots, live link. (20 min)","Write a short post about it for LinkedIn or your portfolio. (10 min)","Draft a thank-you message to a mentor or judge you met. (10 min)"],
+I:["1. Post-hackathon template.","2. One project cleaned up.","3. Portfolio post.","4. Thank-you message draft."],
+C:["The cleaned project works from its link.","Your post credits teammates."],
+O:"Updated portfolio."},
+
+{t:"Ideathons and business-case challenges",ty:["Ideation"],g:"Win events judged on idea and pitch alone, where there is no code to hide behind.",
+L:[["ycpitch","Review what to say about market and insight."],["designkit","Review the prototyping methods."]],
+P:[["figma","Make a clickable mockup instead of code."]],
+G:["Take your best day 42 idea. Make a clickable Figma mockup of the core flow. (20 min)","Write a simple business model: who pays, how much, roughly how many. (10 min)","Write a pilot plan: where you would test it first and how you would measure success. (10 min)","Fit it all into a 5-minute pitch outline. (10 min)"],
+I:["1. Clickable mockup.","2. Business model.","3. Pilot plan.","4. 5-minute pitch outline."],
+C:["The mockup demos the core flow without code.","Your pilot plan has one clear success number."],
+O:"ideathon-pitch.md and mockup link."},
+
+{t:"Datathon polish: reproducible and honest",ty:["Data"],g:"Submit analysis judges can trust and rerun.",
+L:[["kaggle","Review the data cleaning lessons if needed."]],
+P:[["kcomp","Use your best datathon project."]],
+G:["Clean your notebook: clear sections, comments, no dead cells. (20 min)","Make it run top to bottom from a fresh start. (10 min)","Add a limitations section: data gaps, bias, what you could not test. (10 min)","Add a README with how to run and the key findings. (10 min)"],
+I:["1. Clean notebook.","2. Fresh-run check.","3. Limitations section.","4. README."],
+C:["The notebook runs end to end without errors.","Limitations are specific to your data."],
+O:"Polished datathon repo."},
+
+{t:"Rules, ethics and privacy",ty:["All types"],g:"Avoid disqualification and harm: original work, honest AI use, and careful handling of personal data.",
+L:[["ra10173","Read the overview of the Data Privacy Act of 2012."],["devfolio","Re-read the rules on existing projects."]],
+P:[["devpost","Read the rules of 2 events on AI tools and pre-existing work."]],
+G:["Summarize the 2 events' rules on pre-existing code and AI-generated code. (15 min)","Write your team's honesty rules: disclose boilerplate, libraries and AI tools in the write-up. (10 min)","Write privacy rules for demos: fake data, consent if you collect real data, no sharing of personal data. (15 min)","Add both to your team agreement. (10 min)"],
+I:["1. Rule summaries for 2 events.","2. Honesty rules.","3. Privacy rules.","4. Updated team agreement."],
+C:["Your write-up template has a section disclosing tools and existing code.","Your demos never show real people's personal data without consent."],
+O:"Updated team-agreement.md."},
+
+{t:"Full rehearsal of your best project",ty:["All types"],g:"Bring your strongest project to competition level, end to end.",
+L:[["jbjudge","Final reread."]],
+P:[["obs","Record the full run."]],
+G:["Run the full sequence: hook, problem, live demo, technical slide, impact, close. (10 min)","Take 5 random questions from your Q&A list. (10 min)","Fix the 2 weakest moments. (20 min)","Record the final version. (10 min)"],
+I:["1. Full run.","2. Five Q&A answers.","3. Two fixes.","4. Final recording."],
+C:["On time, with a working live demo.","You would be proud to show this recording to a judge."],
+O:"Final pitch recording."},
+
+{t:"Planning your hackathon season",ty:["All types"],g:"Commit to a realistic season of events with goals for each.",
+L:[["ghw","Check upcoming themes."],["devpost","Check upcoming online events."]],
+P:[["mlh","Check the season calendar."],["gdg","Check Philippine events."]],
+G:["Pick 3 hackathons in the next 3 months: one online, one local, one datathon or ideathon. (20 min)","Set a goal for each: learning goal and placement goal. (10 min)","Block preparation time in your calendar around school deadlines. (10 min)","Share the plan with your team. (10 min)"],
+I:["1. Three chosen events.","2. Goals for each.","3. Calendar blocks.","4. Plan shared."],
+C:["Events do not clash with major exams.","Each event has a specific goal."],
+O:"season-plan.md."},
+
+{t:"Checkpoint 6: final review and next 30 days",ck:1,ty:["All types"],g:"Measure your growth and set your next steps.",
+L:[["mstips","Final reread to compare with day 1."]],
+P:[["devpost","Register for your first season event if not done."]],
+G:["Score every rubric row with evidence. (15 min)","Compare with your day 1 post-mortem: which gaps are closed? (15 min)","Write a 30-day plan from item 3. (15 min)","Register for your next event. (15 min)"],
+I:["1. Rubric scores with evidence.","2. Day 1 versus day 60 comparison.","3. 30-day plan: one mini hack a week, one Global Hack Week or online event a month, one project polished for your portfolio, and practice pitches before every event.","4. Registered for your next event."],
+C:["Advanced level in every rubric row, or dated plans for the gaps.","You have a real event on the calendar."],
+O:"Final log entry. Roadmap complete."}
+];
+
+const R=[
+["Problem framing","States a user and a problem in one sentence.","Backs the problem with interviews or data.","Finds original problems from insider insight, with evidence judges believe."],
+["Idea selection and scope","Picks one idea and lists features.","Scores ideas against judging criteria and scopes an MVP with one wow feature.","Consistently finishes a polished core and cuts scope at the right time."],
+["Building speed","Builds and deploys a simple app from a template.","Adds APIs, a backend, a database and an AI feature quickly.","Uses a team boilerplate and ships a working demo path by the halfway mark."],
+["Data and AI","Explores a dataset and makes clear charts.","Builds and explains a baseline model; adds AI with fallbacks.","Builds multi-step AI or data products with checks and honest limits."],
+["Design and polish","Uses wireframes and readable screens.","Applies a component library and consistent design rules.","Polished, mobile-friendly apps with loading, empty and error states."],
+["Submission","Writes a basic README and submission.","Writes submissions that address every criterion, with a 2-minute video.","Submissions and videos that win online events on their own."],
+["Teamwork","Knows roles and uses Git with a team.","Runs a task board and time plan with a feature freeze.","Recruits and leads balanced teams with clear agreements."],
+["Pitch and demo","Explains the project in two sentences.","Delivers a timed pitch with a reliable live demo.","Memorable storytelling, technical depth shown simply, and a backup for everything."],
+["Q&A","Answers basic questions.","Prepares and practices 15 likely questions.","Handles tough questions calmly and honestly."],
+["Strategy and ethics","Reads rules and judging criteria.","Targets tracks and sponsor prizes that fit the team.","Plans a season, follows rules on existing code and AI, and protects users' data."]
+];
+
+const KEY="hack-roadmap-v1";
+let st={start:"",done:{},it:{},notes:{}};
+try{const s=localStorage.getItem(KEY);if(s)st=Object.assign(st,JSON.parse(s))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pi=n=>n<=PH?0:n<=2*PH?1:2;
+const ph=n=>P[pi(n)];
+const pad=n=>String(n).padStart(2,"0");
+const localISO=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parseLocal=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+if(!st.start)st.start=localISO(new Date());
+const dateOf=n=>{const d=parseLocal(st.start);d.setDate(d.getDate()+n-1);return d};
+const fmt=d=>d.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
+let sel=1;
+
+const $=id=>document.getElementById(id);
+const startEl=$("startDate");startEl.value=st.start;
+startEl.addEventListener("change",()=>{if(startEl.value){st.start=startEl.value;save();renderAll()}});
+
+function nextUndone(){for(let n=1;n<=N;n++)if(!st.done[n])return n;return N}
+function todayIndex(){const t=new Date();t.setHours(0,0,0,0);return Math.round((t-parseLocal(st.start))/864e5)+1}
+
+function renderTop(){
+  const cnt=[0,0,0];for(let n=1;n<=N;n++)if(st.done[n])cnt[pi(n)]++;
+  const tot=cnt[0]+cnt[1]+cnt[2];
+  $("legend").innerHTML=`<span><b>${tot}</b> of ${N} days done</span>`+P.map((p,i)=>`<span><span class="dot" style="background:${p.c}"></span>${p.n} <b>${cnt[i]}/${PH}</b></span>`).join("");
+  $("bar").innerHTML=P.map((p,i)=>`<span style="width:${cnt[i]/N*100}%;background:${p.c}"></span>`).join("");
+  const ti=todayIndex();
+  $("todayNote").textContent=ti>=1&&ti<=N?`Today is day ${ti}`:ti<1?`Starts in ${1-ti} day${1-ti===1?"":"s"}`:"Plan dates have passed";
+}
+
+function renderGrid(){
+  let h="";
+  for(let r=0;r<N/10;r++){
+    h+=`<div class="wk">${r*10+1} to ${r*10+10}</div>`;
+    for(let j=1;j<=10;j++){const n=r*10+j,d=D[n-1],p=ph(n);
+      h+=`<button class="cell${st.done[n]?" done":""}${n===sel?" sel":""}${d.ck?" ck":""}" style="--c:${p.c}" data-n="${n}" aria-label="Day ${n}: ${esc(d.t)}${st.done[n]?", done":""}"><span class="n">${n}</span><span class="t">${esc(d.t)}</span></button>`}
+  }
+  $("grid").innerHTML=h;
+}
+
+function srcLi(arr){return arr.map(([k,w])=>{const s=S[k];return `<li><a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a><span class="w">${esc(w)}</span></li>`}).join("")}
+
+function renderDay(){
+  const n=sel,d=D[n-1],p=ph(n);
+  const el=$("day");el.style.setProperty("--pc",p.c);
+  const items=d.I.map((q,i)=>{const id=`it-${n}-${i}`;return `<li><label for="${id}"><input type="checkbox" id="${id}" data-k="${n}-${i}"${st.it[n+"-"+i]?" checked":""}><span class="q">${esc(q)}</span></label></li>`}).join("");
+  el.innerHTML=`<div class="dhead"><div><div class="kick">Day ${n} of ${N}, ${p.n} phase${d.ck?", checkpoint":""}, ${fmt(dateOf(n))}</div><h2>${esc(d.t)}</h2><p class="goal">${esc(d.g)}</p><div class="tags">${d.ty.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div></div>
+  <div class="dact"><button class="btn main" id="doneBtn">${st.done[n]?"Marked done ✓":"Mark day done"}</button><button class="btn" id="copyDay">Copy day as text</button></div></div>
+  <div class="time">${T3.map(([l,m],i)=>`<span style="width:${m/60*100}%;background:color-mix(in srgb,var(--pc) ${100-i*22}%,#333)">${l} ${m} min</span>`).join("")}</div>
+  <div class="cols"><div>
+    <div class="box"><h3>Practice guide, step by step</h3><ol class="steps">${d.G.map(g=>`<li>${esc(g)}</li>`).join("")}</ol></div>
+    <div class="box"><h3>Practice tasks</h3><ul class="items">${items}</ul>${d.A?`<details class="ans"><summary>Examples and hints (try first)</summary><ol>${d.A.map(a=>`<li>${esc(a)}</li>`).join("")}</ol></details>`:""}</div>
+  </div><div>
+    <div class="box"><h3>Read and watch</h3><ul class="src">${srcLi(d.L)}</ul></div>
+    <div class="box"><h3>Where to practice</h3><ul class="src">${srcLi(d.P)}</ul></div>
+    <div class="box"><h3>You pass today when</h3><ul class="check">${d.C.map(c=>`<li>${esc(c)}</li>`).join("")}</ul></div>
+    <div class="box"><h3>Save this output</h3><div class="out">${esc(d.O)}</div></div>
+    <div class="box"><h3><label for="notes">Your notes</label></h3><textarea id="notes" placeholder="What you learned, what to do better, links to your work">${esc(st.notes[n]||"")}</textarea><span class="saved" id="savedMsg"></span></div>
+  </div></div>
+  <div class="pager"><button class="btn" id="prev"${n===1?" disabled":""}>← Day ${Math.max(n-1,1)}</button><button class="btn" id="next"${n===N?" disabled":""}>Day ${Math.min(n+1,N)} →</button></div>`;
+  $("doneBtn").onclick=()=>{st.done[n]=!st.done[n];save();renderAll()};
+  $("copyDay").onclick=()=>copy(dayText(n),$("copyDay"));
+  $("prev").onclick=()=>go(n-1);$("next").onclick=()=>go(n+1);
+  el.querySelectorAll(".items input").forEach(c=>c.onchange=()=>{st.it[c.dataset.k]=c.checked;save()});
+  let tm;$("notes").oninput=e=>{st.notes[n]=e.target.value;clearTimeout(tm);tm=setTimeout(()=>{save();$("savedMsg").textContent="Saved in this browser"},400)};
+}
+
+function dayText(n){const d=D[n-1];const ln=a=>a.map(([k,w])=>`- ${S[k][0]}: ${S[k][1]} (${w})`).join("\n");
+  return `DAY ${n}: ${d.t} (${ph(n).n})\nGoal: ${d.g}\n\nRead and watch:\n${ln(d.L)}\n\nWhere to practice:\n${ln(d.P)}\n\nPractice guide:\n${d.G.map((g,i)=>`${i+1}. ${g}`).join("\n")}\n\nPractice tasks:\n${d.I.join("\n")}\n${d.A?`\nExamples and hints:\n${d.A.map((a,i)=>`${i+1}. ${a}`).join("\n")}\n`:""}\nYou pass today when:\n${d.C.map(c=>"- "+c).join("\n")}\n\nSave: ${d.O}\n`}
+
+function copy(txt,btn){const old=btn.textContent;
+  const ok=()=>{btn.textContent="Copied";setTimeout(()=>btn.textContent=old,1500)};
+  try{navigator.clipboard.writeText(txt).then(ok,()=>{btn.textContent="Copy blocked here";setTimeout(()=>btn.textContent=old,2000)})}catch(e){btn.textContent="Copy blocked here"}}
+
+function go(n){sel=Math.max(1,Math.min(N,n));if(location.hash!=="#day-"+sel)history.replaceState(null,"","#day-"+sel);show("roadmap");renderGrid();renderDay();$("day").scrollIntoView({block:"start"})}
+
+$("grid").addEventListener("click",e=>{const b=e.target.closest(".cell");if(b)go(+b.dataset.n)});
+$("nextBtn").onclick=()=>go(nextUndone());
+$("q").addEventListener("input",e=>{const q=e.target.value.trim().toLowerCase();
+  if(q.length<2){$("hits").innerHTML="";return}
+  const hits=D.map((d,i)=>({n:i+1,d})).filter(({d})=>[d.t,d.g,...d.G,...d.I,...d.ty].join(" ").toLowerCase().includes(q)).slice(0,8);
+  $("hits").innerHTML=hits.length?hits.map(h=>`<li><button data-n="${h.n}"><b>Day ${h.n}:</b> ${esc(h.d.t)}</button></li>`).join(""):`<li class="saved">No day mentions that.</li>`});
+$("hits").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(+b.dataset.n)});
+
+const used={};D.forEach((d,i)=>[...d.L,...d.P].forEach(([k])=>{(used[k]=used[k]||new Set()).add(i+1)}));
+let lk="All";
+function renderLib(){
+  $("libf").innerHTML=["All","Knowledge","Practice","Tool"].map(k=>`<button class="chip" aria-pressed="${k===lk}" data-k="${k}">${k==="All"?"All sources":k==="Tool"?"Tools":k}</button>`).join("");
+  const col={Knowledge:"var(--b)",Practice:"var(--i)",Tool:"var(--a)"};
+  $("libc").innerHTML=Object.entries(S).filter(([,s])=>lk==="All"||s[2]===lk).map(([k,s])=>`<div class="card"><span class="k" style="color:${col[s[2]]}">${s[2]}</span><a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a><p>${esc(s[3])}</p><span class="used">Used on day ${[...(used[k]||[])].join(", ")}</span></div>`).join("");
+}
+$("libf").addEventListener("click",e=>{const b=e.target.closest(".chip");if(b){lk=b.dataset.k;renderLib()}});
+
+$("rubc").innerHTML=R.map(r=>`<div class="comp"><h3>${esc(r[0])}</h3>${["Beginner","Intermediate","Advanced"].map((l,i)=>`<div class="lvl"><b style="color:${P[i].c}">${l}</b>${esc(r[i+1])}</div>`).join("")}</div>`).join("");
+
+$("copyAll").onclick=()=>copy(D.map((_,i)=>dayText(i+1)).join("\n----------\n\n"),$("copyAll"));
+let armed=false;$("reset").onclick=()=>{if(!armed){armed=true;$("resetMsg").textContent="Click again to erase all ticks and notes.";setTimeout(()=>{armed=false;$("resetMsg").textContent=""},4000);return}
+  st={start:localISO(new Date()),done:{},it:{},notes:{}};save();startEl.value=st.start;armed=false;$("resetMsg").textContent="Progress reset.";renderAll()};
+
+function show(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));document.querySelectorAll("nav.tabs a").forEach(a=>a.setAttribute("aria-current",a.dataset.v===v))}
+function route(){const h=location.hash.slice(1);
+  if(/^day-\d+$/.test(h)){sel=Math.max(1,Math.min(N,+h.slice(4)));show("roadmap");renderGrid();renderDay()}
+  else if(["library","rubric","how"].includes(h))show(h);
+  else show("roadmap")}
+function renderAll(){renderTop();renderGrid();renderDay();renderLib()}
+window.addEventListener("hashchange",route);
+sel=nextUndone();renderAll();route();
+}
+</script>
+</body>
+</html>
